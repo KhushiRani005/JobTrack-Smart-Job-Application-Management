@@ -1,0 +1,30 @@
+$kind: http-request
+method: POST
+url: '{{base_url}}/api/auth/register'
+order: 1000
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "name": "Khushi Rani",
+      "email": "khushi.test@example.com",
+      "password": "JobTrack@123"
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Status is 201", function () {
+        pm.response.to.have.status(201);
+      });
+      pm.test("Returns a token and user", function () {
+        const json = pm.response.json();
+        pm.expect(json.success).to.be.true;
+        pm.expect(json.token).to.be.a("string");
+        pm.expect(json.user.email).to.be.a("string");
+      });
+      if (pm.response.code === 201) {
+        pm.collectionVariables.set("token", pm.response.json().token);
+      }

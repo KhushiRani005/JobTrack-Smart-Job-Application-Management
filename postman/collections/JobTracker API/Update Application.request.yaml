@@ -1,0 +1,17 @@
+$kind: http-request
+url: http://localhost:5000/api/applications/6b1d43c07eba865a2efa67c2
+method: PUT
+body:
+  type: json
+  content: "{\r
+
+    \  \"status\": \"Shortlisted\",\r
+
+    \  \"notes\": \"Application shortlisted for the next round.\"\r
+
+    }"
+auth:
+  type: bearer
+  credentials:
+    token: "{{token}}"
+order: 5000

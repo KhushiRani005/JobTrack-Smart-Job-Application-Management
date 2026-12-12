@@ -1,0 +1,27 @@
+$kind: http-request
+order: 3000
+method: POST
+url: http://localhost:5000/api/applications
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "companyName": "Google",
+      "jobRole": "Software Developer",
+      "appliedDate": "2026-12-15",
+      "interviewDate": "2026-12-13",
+      "status": "Applied"
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{token}}"
+scripts:
+  - type: afterResponse
+    code: |
+      pm.test("Status is 201", function () {
+        pm.response.to.have.status(201);
+      });
+    language: text/javascript

@@ -1,0 +1,30 @@
+$kind: http-request
+method: POST
+url: http://localhost:5000/api/auth/login
+examples: .resources/Login.resources/examples
+order: 2000
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "email": "khushi.test@example.com",
+      "password": "JobTrack@123"
+    }
+scripts:
+  - type: afterResponse
+    code: |
+      
+      pm.test("Status is 200", function () {
+        pm.response.to.have.status(200);
+      });
+
+      pm.test("Returns a token", function () {
+        pm.expect(pm.response.json().token).to.be.a("string");
+      });
+
+      if (pm.response.code === 200) {
+        pm.collectionVariables.set("token", pm.response.json().token);
+      }
+    language: text/javascript
