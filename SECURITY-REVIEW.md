@@ -28,3 +28,27 @@ This is a read-only assessment of the authentication implementation. Findings ar
 4. **Password length — Low.** Six characters is a weak minimum. Increase it (for example, to at least 12 characters) and consider blocking commonly compromised passwords. Keep controller validation and the model constraint consistent.
 
 5. **bcrypt work factor — Low.** A cost factor of 10 hashes passwords rather than storing them in plaintext, but it may be worth increasing to at least 12 after measuring the effect on server response time. Keep the chosen factor configurable so it can be adjusted as hardware and requirements change.
+
+## Activity 2: Application CRUD Validation and Error Handling Review
+
+Reviewed files:
+
+- `backend/controllers/applicationController.js`
+- `backend/routes/applicationRoutes.js`
+- `backend/models/Application.js`
+
+The review returned these date-validation and data-integrity findings:
+
+| # | Severity | File | Lines | Finding | Confidence |
+|---|----------|------|-------|---------|------------|
+| 1 | 🟡 MEDIUM | `backend/controllers/applicationController.js` | 34-51, 205-228 | Date checks on partial updates do not compare the changed date with the other date already stored. Creation can also accept an interview date earlier than the model's default applied date. | 10/10 |
+| 2 | 🟡 MEDIUM | `backend/controllers/applicationController.js`; `backend/models/Application.js` | 205-228; 54-57 | An update can set `appliedDate` to `null`; the schema does not require the field and the date check treats null as absent. | 9/10 |
+| 3 | ⚪ LOW | `backend/controllers/applicationController.js` | 34-51 | `Date.parse()` is permissive and may accept ambiguous or normalized date strings instead of enforcing a strict date format. | 9/10 |
+
+### Details and suggested improvements
+
+1. **Validate dates against the complete application — Medium.** On updates, combine the changed values with the existing record before checking that the interview date is not before the applied date. On creation, compare the interview date with the effective applied date, including its default.
+
+2. **Require an applied date — Medium.** Reject `null` or empty values when an update explicitly includes `appliedDate`. If every application must have an applied date, also mark the field as required in the Mongoose schema.
+
+3. **Use strict date validation — Low.** Validate an explicit supported format, such as ISO 8601, rather than relying only on `Date.parse()`. Consider adding matching Mongoose validators so invalid dates are also rejected outside the controller.
